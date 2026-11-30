@@ -5,8 +5,13 @@ export async function safeReadJson<T>(res: Response): Promise<T> {
     throw new Error(`サーバーから空の応答が返されました (HTTP ${res.status})。`);
   }
   if (trimmed.startsWith("<")) {
+    if (res.status === 404) {
+      throw new Error(
+        "バックエンドAPIに接続できません (HTTP 404)。GitHub Pages などの静的ホスティングではサーバー機能（認証・DB・AI）が動作しないため、Node.jsサーバー対応環境からご利用ください。"
+      );
+    }
     throw new Error(
-      `サーバーからHTML応答が返されました (HTTP ${res.status})。画像サイズが大きすぎるか、API接続先が応答できませんでした。`
+      `サーバーからHTML応答が返されました (HTTP ${res.status})。API接続先が応答できませんでした。`
     );
   }
   try {

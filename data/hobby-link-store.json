@@ -1,0 +1,168 @@
+{
+  "accounts": [
+    {
+      "id": "acc-teacher-1795574700002-ohhx",
+      "role": "teacher",
+      "name": "ひろむ",
+      "passwordHash": "beaffec3dc328b05514fe62d9c33c25b7364fade6142615ccde471fb18a54db72bbe3a5c57a037fda6d2291378fc06a638d7b8644f2ae8db35be47b886ecb85d",
+      "salt": "7249412c6a923e20b8c7d92ae684aa86",
+      "classId": "cls-1795574699900-r0n",
+      "createdAt": "2026-11-25T02:45:00.002Z"
+    }
+  ],
+  "classes": [
+    {
+      "id": "cls-1795572832103-hza",
+      "schoolName": "ivy",
+      "name": "AI一年",
+      "teacherName": "木村",
+      "totalStudents": 25,
+      "inviteCode": "HL-4962",
+      "academicYear": 2026,
+      "termLabel": "新学期スタート"
+    },
+    {
+      "id": "cls-1795573016444-0xc",
+      "schoolName": "ivy",
+      "name": "AI一年",
+      "teacherName": "ひろむ",
+      "totalStudents": 32,
+      "inviteCode": "HL-9733",
+      "academicYear": 2026,
+      "termLabel": "新学期スタート"
+    },
+    {
+      "id": "cls-1795573163372-1fq",
+      "schoolName": "ivy",
+      "name": "AI一年",
+      "teacherName": "ひろむ",
+      "totalStudents": 32,
+      "inviteCode": "HL-8027",
+      "academicYear": 2026,
+      "termLabel": "新学期スタート"
+    },
+    {
+      "id": "cls-1795573481513-dra",
+      "schoolName": "ivy",
+      "name": "AI一年",
+      "teacherName": "ひろむ",
+      "totalStudents": 32,
+      "inviteCode": "HL-2314",
+      "academicYear": 2026,
+      "termLabel": "新学期スタート"
+    },
+    {
+      "id": "cls-1795573521209-0pj",
+      "schoolName": "ivy",
+      "name": "AI一年",
+      "teacherName": "ひろむ",
+      "totalStudents": 32,
+      "inviteCode": "HL-9837",
+      "academicYear": 2026,
+      "termLabel": "新学期スタート"
+    },
+    {
+      "id": "cls-1795574699900-r0n",
+      "schoolName": "ivy",
+      "name": "AI一年",
+      "teacherName": "ひろむ",
+      "totalStudents": 32,
+      "inviteCode": "HL-4622",
+      "academicYear": 2026,
+      "termLabel": "新学期スタート"
+    }
+  ],
+  "students": [],
+  "chatMessages": [],
+  "hobbyGroups": [],
+  "seatingCharts": {
+    "cls-1795574699900-r0n": {
+      "rows": 3,
+      "cols": 3,
+      "slots": [
+        {
+          "id": "seat-r0-c0",
+          "row": 0,
+          "col": 0,
+          "isEmptyDesk": false,
+          "seatNumber": 1,
+          "studentName": "THRE ORE (dl 5 コト $9"
+        },
+        {
+          "id": "seat-r0-c1",
+          "row": 0,
+          "col": 1,
+          "isEmptyDesk": false,
+          "seatNumber": 2,
+          "studentName": "Ea EY Mr"
+        },
+        {
+          "id": "seat-r0-c2",
+          "row": 0,
+          "col": 2,
+          "isEmptyDesk": false,
+          "seatNumber": 3,
+          "studentName": "天野充 丈諏訪隼人有田光輝安部 =F b"
+        },
+        {
+          "id": "seat-r1-c0",
+          "row": 1,
+          "col": 0,
+          "isEmptyDesk": false,
+          "seatNumber": 4,
+          "studentName": "アー AE 田辺 KH 河野 124 N"
+        },
+        {
+          "id": "seat-r1-c1",
+          "row": 1,
+          "col": 1,
+          "isEmptyDesk": false,
+          "seatNumber": 5,
+          "studentName": "FE BA wou"
+        },
+        {
+          "id": "seat-r1-c2",
+          "row": 1,
+          "col": 2,
+          "isEmptyDesk": false,
+          "seatNumber": 6,
+          "studentName": "加鳴 愛松林 mes HE BF BRB"
+        },
+        {
+          "id": "seat-r2-c0",
+          "row": 2,
+          "col": 0,
+          "isEmptyDesk": false,
+          "seatNumber": 7,
+          "studentName": "BFE 仲野 WK ER バイ 9 ET"
+        },
+        {
+          "id": "seat-r2-c1",
+          "row": 2,
+          "col": 1,
+          "isEmptyDesk": false,
+          "seatNumber": 8,
+          "studentName": "(川野佑介 」 7/ wr"
+        },
+        {
+          "id": "seat-r2-c2",
+          "row": 2,
+          "col": 2,
+          "isEmptyDesk": false,
+          "seatNumber": 9,
+          "studentName": "HR ORE AT 聖也木野連 翔古木"
+        }
+      ],
+      "updatedAt": "11:45 写真読込",
+      "source": "photo"
+    }
+  },
+  "attendanceByClass": {},
+  "classroomCodes": {
+    "cls-1795573016444-0xc": "1521",
+    "cls-1795573163372-1fq": "9095",
+    "cls-1795573481513-dra": "7545",
+    "cls-1795573521209-0pj": "3824",
+    "cls-1795574699900-r0n": "9898"
+  }
+}
