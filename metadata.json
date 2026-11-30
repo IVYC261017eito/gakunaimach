@@ -1,0 +1,6 @@
+{
+  "name": "HOBBY LINK",
+  "description": "新学期の自己紹介から年間の学級運営・交流支援までをつなぐ、学校向けクラスコミュニティ支援プラットフォーム。",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
