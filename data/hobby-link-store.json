@@ -1,168 +1,96 @@
 {
-  "accounts": [
-    {
-      "id": "acc-teacher-1795574700002-ohhx",
-      "role": "teacher",
-      "name": "ひろむ",
-      "passwordHash": "beaffec3dc328b05514fe62d9c33c25b7364fade6142615ccde471fb18a54db72bbe3a5c57a037fda6d2291378fc06a638d7b8644f2ae8db35be47b886ecb85d",
-      "salt": "7249412c6a923e20b8c7d92ae684aa86",
-      "classId": "cls-1795574699900-r0n",
-      "createdAt": "2026-11-25T02:45:00.002Z"
-    }
-  ],
+  "seeded": true,
+  "accounts": [],
+  "sessions": {},
   "classes": [
     {
-      "id": "cls-1795572832103-hza",
-      "schoolName": "ivy",
-      "name": "AI一年",
-      "teacherName": "木村",
-      "totalStudents": 25,
-      "inviteCode": "HL-4962",
+      "id": "1A",
+      "schoolName": "桜ヶ丘高等学校",
+      "name": "1年A組",
+      "teacherName": "佐藤 健太 先生",
+      "totalStudents": 32,
+      "inviteCode": "SAKU-1A-2026",
       "academicYear": 2026,
-      "termLabel": "新学期スタート"
+      "termLabel": "2学期・交流定着期"
     },
     {
-      "id": "cls-1795573016444-0xc",
-      "schoolName": "ivy",
-      "name": "AI一年",
-      "teacherName": "ひろむ",
-      "totalStudents": 32,
-      "inviteCode": "HL-9733",
+      "id": "1B",
+      "schoolName": "桜ヶ丘高等学校",
+      "name": "1年B組",
+      "teacherName": "高橋 美咲 先生",
+      "totalStudents": 31,
+      "inviteCode": "SAKU-1B-2026",
       "academicYear": 2026,
-      "termLabel": "新学期スタート"
+      "termLabel": "2学期・交流定着期"
     },
     {
-      "id": "cls-1795573163372-1fq",
-      "schoolName": "ivy",
-      "name": "AI一年",
-      "teacherName": "ひろむ",
-      "totalStudents": 32,
-      "inviteCode": "HL-8027",
+      "id": "2A",
+      "schoolName": "桜ヶ丘高等学校",
+      "name": "2年A組",
+      "teacherName": "中村 亮介 先生",
+      "totalStudents": 30,
+      "inviteCode": "SAKU-2A-2026",
       "academicYear": 2026,
-      "termLabel": "新学期スタート"
-    },
-    {
-      "id": "cls-1795573481513-dra",
-      "schoolName": "ivy",
-      "name": "AI一年",
-      "teacherName": "ひろむ",
-      "totalStudents": 32,
-      "inviteCode": "HL-2314",
-      "academicYear": 2026,
-      "termLabel": "新学期スタート"
-    },
-    {
-      "id": "cls-1795573521209-0pj",
-      "schoolName": "ivy",
-      "name": "AI一年",
-      "teacherName": "ひろむ",
-      "totalStudents": 32,
-      "inviteCode": "HL-9837",
-      "academicYear": 2026,
-      "termLabel": "新学期スタート"
-    },
-    {
-      "id": "cls-1795574699900-r0n",
-      "schoolName": "ivy",
-      "name": "AI一年",
-      "teacherName": "ひろむ",
-      "totalStudents": 32,
-      "inviteCode": "HL-4622",
-      "academicYear": 2026,
-      "termLabel": "新学期スタート"
+      "termLabel": "クラス替え引き継ぎ済み"
     }
   ],
   "students": [],
   "chatMessages": [],
   "hobbyGroups": [],
-  "seatingCharts": {
-    "cls-1795574699900-r0n": {
-      "rows": 3,
-      "cols": 3,
-      "slots": [
+  "polls": [
+    {
+      "id": "poll-1",
+      "classId": "1A",
+      "question": "次のLHR交流企画（25分）でやってみたいテーマは？",
+      "closesAt": "今週金曜 17:00締切",
+      "options": [
         {
-          "id": "seat-r0-c0",
-          "row": 0,
-          "col": 0,
-          "isEmptyDesk": false,
-          "seatNumber": 1,
-          "studentName": "THRE ORE (dl 5 コト $9"
+          "id": "opt-1",
+          "label": "おすすめ曲・ゲーム・本を1分で紹介し合うミニプレゼン",
+          "votes": 14
         },
         {
-          "id": "seat-r0-c1",
-          "row": 0,
-          "col": 1,
-          "isEmptyDesk": false,
-          "seatNumber": 2,
-          "studentName": "Ea EY Mr"
+          "id": "opt-2",
+          "label": "共通の趣味以外で「意外な共通点」を探すビンゴ",
+          "votes": 11
         },
         {
-          "id": "seat-r0-c2",
-          "row": 0,
-          "col": 2,
-          "isEmptyDesk": false,
-          "seatNumber": 3,
-          "studentName": "天野充 丈諏訪隼人有田光輝安部 =F b"
-        },
-        {
-          "id": "seat-r1-c0",
-          "row": 1,
-          "col": 0,
-          "isEmptyDesk": false,
-          "seatNumber": 4,
-          "studentName": "アー AE 田辺 KH 河野 124 N"
-        },
-        {
-          "id": "seat-r1-c1",
-          "row": 1,
-          "col": 1,
-          "isEmptyDesk": false,
-          "seatNumber": 5,
-          "studentName": "FE BA wou"
-        },
-        {
-          "id": "seat-r1-c2",
-          "row": 1,
-          "col": 2,
-          "isEmptyDesk": false,
-          "seatNumber": 6,
-          "studentName": "加鳴 愛松林 mes HE BF BRB"
-        },
-        {
-          "id": "seat-r2-c0",
-          "row": 2,
-          "col": 0,
-          "isEmptyDesk": false,
-          "seatNumber": 7,
-          "studentName": "BFE 仲野 WK ER バイ 9 ET"
-        },
-        {
-          "id": "seat-r2-c1",
-          "row": 2,
-          "col": 1,
-          "isEmptyDesk": false,
-          "seatNumber": 8,
-          "studentName": "(川野佑介 」 7/ wr"
-        },
-        {
-          "id": "seat-r2-c2",
-          "row": 2,
-          "col": 2,
-          "isEmptyDesk": false,
-          "seatNumber": 9,
-          "studentName": "HR ORE AT 聖也木野連 翔古木"
+          "id": "opt-3",
+          "label": "席替え前の4人ランダム雑談タイム",
+          "votes": 5
         }
       ],
-      "updatedAt": "11:45 写真読込",
-      "source": "photo"
+      "votesByAccount": {},
+      "createdBy": "佐藤 健太 先生",
+      "createdAt": "08:30"
+    },
+    {
+      "id": "poll-1b",
+      "classId": "1B",
+      "question": "放課後の教室開放で増やしてほしい活動は？",
+      "closesAt": "来週月曜 17:00締切",
+      "options": [
+        {
+          "id": "opt-b1",
+          "label": "静かな自習・読書タイム",
+          "votes": 12
+        },
+        {
+          "id": "opt-b2",
+          "label": "文化祭準備・雑談スペース",
+          "votes": 13
+        }
+      ],
+      "votesByAccount": {},
+      "createdBy": "高橋 美咲 先生",
+      "createdAt": "08:35"
     }
-  },
+  ],
+  "seatingCharts": {},
   "attendanceByClass": {},
   "classroomCodes": {
-    "cls-1795573016444-0xc": "1521",
-    "cls-1795573163372-1fq": "9095",
-    "cls-1795573481513-dra": "7545",
-    "cls-1795573521209-0pj": "3824",
-    "cls-1795574699900-r0n": "9898"
+    "1A": "4821",
+    "1B": "7394",
+    "2A": "5160"
   }
 }

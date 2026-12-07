@@ -126,6 +126,7 @@ interface StoredPoll {
 }
 
 interface StoreState {
+  seeded?: boolean;
   accounts: StoredAccount[];
   sessions: Record<string, StoredSession>;
   classes: StoredClass[];
@@ -180,6 +181,7 @@ function loadStore(): StoreState {
       const raw = fs.readFileSync(STORE_FILE, "utf-8");
       const parsed = JSON.parse(raw) as Partial<StoreState>;
       return {
+        seeded: typeof parsed.seeded === "boolean" ? parsed.seeded : false,
         accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
         sessions:
           parsed.sessions && typeof parsed.sessions === "object" ? parsed.sessions : {},
@@ -206,6 +208,7 @@ function loadStore(): StoreState {
     // Fallback to empty store
   }
   return {
+    seeded: false,
     accounts: [],
     sessions: {},
     classes: [],
@@ -230,7 +233,77 @@ function saveStore(state: StoreState) {
   }
 }
 
+const DEFAULT_SEED_CLASSES: StoredClass[] = [
+  {
+    id: "1A",
+    schoolName: "桜ヶ丘高等学校",
+    name: "1年A組",
+    teacherName: "佐藤 健太 先生",
+    totalStudents: 32,
+    inviteCode: "SAKU-1A-2026",
+    academicYear: 2026,
+    termLabel: "2学期・交流定着期",
+  },
+  {
+    id: "1B",
+    schoolName: "桜ヶ丘高等学校",
+    name: "1年B組",
+    teacherName: "高橋 美咲 先生",
+    totalStudents: 31,
+    inviteCode: "SAKU-1B-2026",
+    academicYear: 2026,
+    termLabel: "2学期・交流定着期",
+  },
+  {
+    id: "2A",
+    schoolName: "桜ヶ丘高等学校",
+    name: "2年A組",
+    teacherName: "中村 亮介 先生",
+    totalStudents: 30,
+    inviteCode: "SAKU-2A-2026",
+    academicYear: 2026,
+    termLabel: "クラス替え引き継ぎ済み",
+  },
+];
+
+const DEFAULT_SEED_POLLS: StoredPoll[] = [
+  {
+    id: "poll-1",
+    classId: "1A",
+    question: "次のLHR交流企画（25分）でやってみたいテーマは？",
+    closesAt: "今週金曜 17:00締切",
+    options: [
+      { id: "opt-1", label: "おすすめ曲・ゲーム・本を1分で紹介し合うミニプレゼン", votes: 14 },
+      { id: "opt-2", label: "共通の趣味以外で「意外な共通点」を探すビンゴ", votes: 11 },
+      { id: "opt-3", label: "席替え前の4人ランダム雑談タイム", votes: 5 },
+    ],
+    votesByAccount: {},
+    createdBy: "佐藤 健太 先生",
+    createdAt: "08:30",
+  },
+  {
+    id: "poll-1b",
+    classId: "1B",
+    question: "放課後の教室開放で増やしてほしい活動は？",
+    closesAt: "来週月曜 17:00締切",
+    options: [
+      { id: "opt-b1", label: "静かな自習・読書タイム", votes: 12 },
+      { id: "opt-b2", label: "文化祭準備・雑談スペース", votes: 13 },
+    ],
+    votesByAccount: {},
+    createdBy: "高橋 美咲 先生",
+    createdAt: "08:35",
+  },
+];
+
 const store: StoreState = loadStore();
+if (!store.seeded && store.classes.length === 0) {
+  store.classes = [...DEFAULT_SEED_CLASSES];
+  store.polls = [...DEFAULT_SEED_POLLS];
+  store.classroomCodes = { "1A": "4821", "1B": "7394", "2A": "5160" };
+  store.seeded = true;
+  saveStore(store);
+}
 
 function issueSessionToken(account: StoredAccount): string {
   const token = crypto.randomBytes(32).toString("hex");
@@ -272,6 +345,15 @@ function setSessionCookie(req: Request, res: Response, token: string) {
   res.setHeader("Set-Cookie", attrs);
 }
 
+function clearSessionCookie(req: Request, res: Response) {
+  const protoHeader = String(req.headers["x-forwarded-proto"] || "").toLowerCase();
+  const isHttps = req.secure || protoHeader.includes("https");
+  const attrs = isHttps
+    ? `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
+    : `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`;
+  res.setHeader("Set-Cookie", attrs);
+}
+
 function resolveSessionTokenFromRequest(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
@@ -280,6 +362,20 @@ function resolveSessionTokenFromRequest(req: Request): string | null {
   }
   const cookies = parseCookies(req);
   return cookies[SESSION_COOKIE_NAME] || null;
+}
+
+function resolveWorkspaceActor(req: Request): { id: string; role: "teacher" | "student"; name: string } {
+  const token = resolveSessionTokenFromRequest(req);
+  const session = token ? store.sessions[token] : undefined;
+  const account = session ? store.accounts.find((a) => a.id === session.accountId) : undefined;
+  if (account) {
+    return { id: account.id, role: account.role, name: account.name };
+  }
+  const headerRole = String(req.headers["x-workspace-role"] || "").toLowerCase();
+  if (headerRole === "student") {
+    return { id: "workspace-student", role: "student", name: "生徒" };
+  }
+  return { id: "workspace-teacher", role: "teacher", name: "担任の先生" };
 }
 
 function serializePoll(poll: StoredPoll, accountId?: string) {
@@ -797,18 +893,10 @@ async function startServer() {
   });
 
   app.post("/api/classes", (req: Request, res: Response) => {
-    const token = resolveSessionTokenFromRequest(req);
-    const session = token ? store.sessions[token] : undefined;
-    const account = session ? store.accounts.find((a) => a.id === session.accountId) : undefined;
-
-    if (!account) {
-      return res.status(401).json({
-        error: "クラスを作成するには先生アカウントでログインしてください。",
-      });
-    }
-    if (account.role !== "teacher") {
+    const actor = resolveWorkspaceActor(req);
+    if (actor.role !== "teacher") {
       return res.status(403).json({
-        error: "クラスの新規作成は先生アカウントのみ許可されています。生徒は作成できません。",
+        error: "クラスの新規作成は先生モードのみ許可されています。",
       });
     }
 
@@ -827,7 +915,7 @@ async function startServer() {
       id: `cls-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       schoolName: schoolName.trim(),
       name: name.trim(),
-      teacherName: teacherName?.trim() || account.name || "担任の先生",
+      teacherName: teacherName?.trim() || actor.name || "担任の先生",
       totalStudents: Math.max(5, Math.min(60, Number(totalStudents) || 32)),
       inviteCode: `HL-${Math.floor(1000 + Math.random() * 9000)}`,
       academicYear: 2026,
@@ -836,9 +924,63 @@ async function startServer() {
 
     store.classes.push(newClass);
     store.classroomCodes[newClass.id] = generate4DigitCode();
+    store.seeded = true;
     saveStore(store);
     broadcastAll({ type: "class:created", schoolClass: newClass });
     return res.status(201).json({ schoolClass: newClass });
+  });
+
+  app.delete("/api/classes/:classId", (req: Request, res: Response) => {
+    const classId = String(req.params.classId);
+    const actor = resolveWorkspaceActor(req);
+    if (actor.role !== "teacher") {
+      return res.status(403).json({ error: "クラスの削除は先生モードのみ許可されています。" });
+    }
+    if (!store.classes.some((c) => c.id === classId)) {
+      return res.status(404).json({ error: "指定されたクラスが見つかりません。" });
+    }
+
+    store.classes = store.classes.filter((c) => c.id !== classId);
+    store.students = store.students.filter((s) => s.classId !== classId);
+    store.chatMessages = store.chatMessages.filter((m) => m.classId !== classId);
+    store.hobbyGroups = store.hobbyGroups.filter((g) => g.classId !== classId);
+    store.polls = store.polls.filter((p) => p.classId !== classId);
+    delete store.seatingCharts[classId];
+    delete store.attendanceByClass[classId];
+    delete store.classroomCodes[classId];
+
+    // Remove student accounts tied to deleted class and their sessions
+    const removedStudentAccountIds = new Set(
+      store.accounts
+        .filter((a) => a.role === "student" && a.classId === classId)
+        .map((a) => a.id)
+    );
+    store.accounts = store.accounts.filter((a) => !removedStudentAccountIds.has(a.id));
+
+    if (store.classes.length === 0) {
+      // No classes left: reset teacher accounts & sessions for a clean start
+      store.accounts = [];
+      store.sessions = {};
+      clearSessionCookie(req, res);
+    } else {
+      const fallbackClassId = store.classes[0].id;
+      store.accounts = store.accounts.map((a) =>
+        a.role === "teacher" && a.classId === classId ? { ...a, classId: fallbackClassId } : a
+      );
+      for (const [sessToken, sess] of Object.entries(store.sessions)) {
+        if (removedStudentAccountIds.has(sess.accountId)) {
+          delete store.sessions[sessToken];
+        }
+      }
+    }
+
+    saveStore(store);
+    broadcastAll({
+      type: "class:deleted",
+      classId,
+      remainingClasses: store.classes,
+    });
+    return res.json({ deletedId: classId, remainingClasses: store.classes });
   });
 
   app.get("/api/classes/:classId/state", (req: Request, res: Response) => {
@@ -874,24 +1016,20 @@ async function startServer() {
   // Teacher-created Dynamic Class Polls
   app.post("/api/classes/:classId/polls", (req: Request, res: Response) => {
     const classId = String(req.params.classId);
-    const token = resolveSessionTokenFromRequest(req);
-    const session = token ? store.sessions[token] : undefined;
-    const account = session ? store.accounts.find((a) => a.id === session.accountId) : undefined;
+    const actor = resolveWorkspaceActor(req);
 
-    if (!account) {
-      return res.status(401).json({ error: "アンケートを作成するにはログインしてください。" });
-    }
-    if (account.role !== "teacher") {
-      return res.status(403).json({ error: "アンケートの作成は先生アカウントのみ可能です。" });
+    if (actor.role !== "teacher") {
+      return res.status(403).json({ error: "アンケートの作成は先生モードのみ可能です。" });
     }
     if (!store.classes.some((c) => c.id === classId)) {
       return res.status(404).json({ error: "指定されたクラスが見つかりません。" });
     }
 
-    const { question, options, closesAt } = req.body as {
+    const { question, options, closesAt, createdBy } = req.body as {
       question?: string;
       options?: string[];
       closesAt?: string;
+      createdBy?: string;
     };
 
     const cleanQuestion = (question || "").trim();
@@ -921,7 +1059,7 @@ async function startServer() {
         votes: 0,
       })),
       votesByAccount: {},
-      createdBy: account.name,
+      createdBy: (createdBy || "").trim() || actor.name,
       createdAt: `${hh}:${mm}`,
     };
 
@@ -932,20 +1070,15 @@ async function startServer() {
       classId,
       poll: serializePoll(poll),
     });
-    return res.status(201).json({ poll: serializePoll(poll, account.id) });
+    return res.status(201).json({ poll: serializePoll(poll, actor.id) });
   });
 
   app.post("/api/polls/:pollId/vote", (req: Request, res: Response) => {
     const pollId = String(req.params.pollId);
-    const token = resolveSessionTokenFromRequest(req);
-    const session = token ? store.sessions[token] : undefined;
-    const account = session ? store.accounts.find((a) => a.id === session.accountId) : undefined;
+    const actor = resolveWorkspaceActor(req);
     const { optionId, voterId } = req.body as { optionId?: string; voterId?: string };
 
-    const effectiveVoterId = account?.id || (voterId || "").trim();
-    if (!effectiveVoterId) {
-      return res.status(401).json({ error: "投票するにはログインしてください。" });
-    }
+    const effectiveVoterId = (voterId || "").trim() || actor.id;
     if (!optionId) {
       return res.status(400).json({ error: "投票する選択肢を指定してください。" });
     }
@@ -982,15 +1115,10 @@ async function startServer() {
 
   app.delete("/api/polls/:pollId", (req: Request, res: Response) => {
     const pollId = String(req.params.pollId);
-    const token = resolveSessionTokenFromRequest(req);
-    const session = token ? store.sessions[token] : undefined;
-    const account = session ? store.accounts.find((a) => a.id === session.accountId) : undefined;
+    const actor = resolveWorkspaceActor(req);
 
-    if (!account) {
-      return res.status(401).json({ error: "ログインが必要です。" });
-    }
-    if (account.role !== "teacher") {
-      return res.status(403).json({ error: "アンケートの削除は先生アカウントのみ可能です。" });
+    if (actor.role !== "teacher") {
+      return res.status(403).json({ error: "アンケートの削除は先生モードのみ可能です。" });
     }
 
     const target = store.polls.find((p) => p.id === pollId);
@@ -1170,7 +1298,7 @@ async function startServer() {
   });
 
   app.patch("/api/students/:studentId", (req: Request, res: Response) => {
-    const { studentId } = req.params;
+    const studentId = String(req.params.studentId);
     const patch = req.body as Partial<StoredStudent>;
     let updated: StoredStudent | null = null;
     store.students = store.students.map((s) => {
@@ -1179,7 +1307,24 @@ async function startServer() {
       return updated;
     });
     if (!updated) {
-      return res.status(404).json({ error: "生徒が見つかりません。" });
+      if (patch.classId && patch.name) {
+        updated = {
+          id: studentId,
+          classId: patch.classId,
+          seatNumber: Number(patch.seatNumber) || 1,
+          name: patch.name,
+          initials: patch.initials || patch.name.slice(0, 2),
+          avatarTone: patch.avatarTone || "bg-blue-600 text-white",
+          hobbies: Array.isArray(patch.hobbies) ? patch.hobbies : [],
+          intro: patch.intro || "",
+          talkPrompt: patch.talkPrompt || "",
+          visibility: patch.visibility || "class",
+          joinedAt: patch.joinedAt || new Date().toISOString().slice(0, 10),
+        };
+        store.students.push(updated);
+      } else {
+        return res.status(404).json({ error: "生徒が見つかりません。" });
+      }
     }
     saveStore(store);
     const target = updated as StoredStudent;
